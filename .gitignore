@@ -1,0 +1,10 @@
+# only the game itself is kept here
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/game/
+/game/*.glb
+/game/venues.json
+/game/testkit.js

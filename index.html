@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Meteor Dodge</title>
+<meta name="claude:search" content="A 2.5D dodgeball arcade game in the spirit of Super Dodge Ball. Stocky inked arcade athletes from Japan, Brazil, Egypt, Iceland, the USA and beyond play in teams of three with outfielders, throw, catch and dodge on six landmark courts, from the Statue of Liberty to the Moon, and every character has two super power throws, one from a run and one from a jump, plus a team power that is passed from player to player. Passes, combos and catches with the outside players charge the energy for them. Play a world tour, a quick match, two players on one keyboard or gamepads, or a live online versus match.">
+<meta name="description" content="A free dodgeball arcade game for your browser, with super powers, six teams and online matches.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="game/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div id="game"><canvas id="cv"></canvas><div id="veil"></div>
+<div id="hud" hidden><div class="side" id="sL"></div><div id="clock">3:00</div><div class="side r" id="sR"></div></div>
+<div id="pops"></div>
+<div id="band"><img alt=""><b></b></div>
+<div id="shot" hidden></div><div id="big" role="status"></div><div id="hint" hidden></div>
+<button id="pauseB" hidden aria-label="Pause">II</button>
+<div id="touch" hidden><div id="stick"><i></i></div><button id="teamB" data-k="s" hidden>Team<br>power</button><div id="pads"><button data-k="run">Dash</button><button data-k="j">Jump</button><button data-k="b">Pass<br>duck</button><button data-k="a">Throw<br>catch</button></div></div>
+<main id="ui"><section class="load"><h1>Meteor<br>Dodge</h1><p id="ld">Loading teams and courts…</p><div class="bar"><i id="lb"></i></div></section></main></div>
+<script type="module" src="game/main.js"></script>
+</body></html>
