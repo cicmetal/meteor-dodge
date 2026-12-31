@@ -153,7 +153,7 @@ const me = r => r.peers().find(p => p.sameTab)?.peer, num = v => Number.isFinite
 function leaveNet() { net.turn++; net.off.forEach(f => f()); net.off = []; net.r?.leave().catch(() => { }); net.r = null; net.room?.presence({ host: null }).catch(() => { }); clearInterval(net.watch); net.over = null; }
 async function lobby(code0 = '') {
   leaveNet(); let name = store.get('name', ''), team = store.get('pick', {}).a; if (!TEAM[team]) team = 'harbor';
-  if (net.room === undefined) net.room = window.claude ? null : direct;   // inside Claude, visitors with a public link can't be connected, so send them to the website
+  if (net.room === undefined) net.room = window.claude || (self !== top && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? null : direct;   // inside Claude, visitors with a public link can't be connected, so send them to the website
   if (!net.room) { show(`<section><h2>Online versus</h2><p>Online matches are played on the game's website. Open it, host a match and send your friend the invite link. Neither of you needs an account.</p><p><a href="https://${SITE}/" target="_blank" rel="noopener">${SITE}</a></p><div class="row"><button class="go" data-go="back">Back</button></div></section>`, { back: title }); return; }
   const D = net.room.direct, fresh = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
   const go = async (code, host) => {
