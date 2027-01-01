@@ -89,17 +89,19 @@ export class Actor {
       if (s.has) { T.aRx = -.85; T.fR = -1; T.aRz = -.2; }
       if (s.st === 'got') { Object.assign(T, { aLx: -1.2, aRx: -1.2, aLz: -.2, aRz: .2, fL: -.9, fR: -.9, tx: .35, lz: .25 }); face = 's'; }
     } else if (s.st === 'dash') { Object.assign(T, { tx: .72, hx: -.55, lz: .02, lL: -w * 1.4, lR: w * 1.4, sL: Math.max(0, W) * 1.8, sR: Math.max(0, -W) * 1.8, aLx: 1.5, aRx: 1.5, aLz: .5, aRz: -.5, fL: -.1, fR: -.1, ro: Math.abs(W) * .13 }); if (s.has) { T.aRx = s.ready ? -2.7 : 1.3; } if (s.ready) face = 's'; }
-    else if (s.st === 'jump') { Object.assign(T, { lL: -1.25, sL: 1.8, lR: .45, sR: 1.1, tx: -.18, aLx: -1.3, aLz: .7, aRx: s.has ? -2.85 : -1.3, aRz: s.has ? -.3 : -.7, fR: s.has ? -.9 : -.5, tyw: s.has ? -.6 : 0 }); if (s.has) face = 's'; }
+    else if (s.st === 'jump' || s.st === 'back') { Object.assign(T, { lL: -1.25, sL: 1.8, lR: .45, sR: 1.1, tx: -.18, aLx: -1.3, aLz: .7, aRx: s.has ? -2.85 : -1.3, aRz: s.has ? -.3 : -.7, fR: s.has ? -.9 : -.5, tyw: s.has ? -.6 : 0 }); if (s.has) face = 's'; }
     else if (s.st === 'throw') { ease = 40; const k = Math.min(1, s.t / .1); Object.assign(T, { tx: -.15 + k * .85, hx: -.2, tyw: -.9 + k * 1.7, aRx: -3 + k * 2.1, aRz: -.25, fR: -1 + k * .9, aLx: -1.2 + k * 1.9, aLz: .6, lz: .12, lL: -.95, sL: .7, lR: .9, sR: .3 }); face = 's'; }
     else if (s.st === 'catch') { ease = 36; Object.assign(T, { tx: .25, ro: -.12, lz: .3, aLx: -1.5, aRx: -1.5, aLz: -.05, aRz: .05, fL: -.4, fR: -.4, lL: -.6, sL: .85, lR: .3, sR: .6 }); face = 's'; }
     else if (s.st === 'duck') { ease = 34; Object.assign(T, { tx: 1, hx: -.45, ro: -.3, lL: -1.75, sL: 2.1, lR: -1.25, sR: 2.2, aLx: -2.6, aRx: -2.6, aLz: -.25, aRz: .25, fL: -1.5, fR: -1.5 }); }
     else if (s.st === 'fly') { face = 'h'; Object.assign(T, { rx: -1.1 - s.t * 2.2, ro: .15, tx: -.3, aLx: -2.2, aRx: -1.5, aLz: 1.2, aRz: -1.2, lz: .3, lL: -1, lR: .3, sL: .5, sR: 1.2, hx: -.4 }); if (s.vy > 6) T.rx -= s.t * 6; T.ro = -.2; }
+    else if (s.st === 'launch') { face = 'h'; ease = 40; Object.assign(T, { rx: -1.2 - s.t * 11, ro: -.2, tx: -.35, hx: -.5, aLx: -2.4, aRx: -2.4, aLz: 1, aRz: -1, lz: .4, lL: -.7, lR: .2, sL: .6, sR: .9 }); }
     else if (s.st === 'down') { face = 'h'; const up = s.hp > 0 && s.t > .4; Object.assign(T, { rx: up ? -.5 : -1.5, ro: up ? -.2 : -.36, lz: .35, aLz: 1.3, aRz: -1.3, lL: -.3, lR: .1, sL: .3 }); }
     else if (s.st === 'ko') { face = 'h'; Object.assign(T, { aLx: -.2, aRx: -.2, aLz: 1.5 + sin(time * 14) * .5, aRz: -1.5 - sin(time * 14) * .5, lL: .2, lR: -.1, fL: 0, fR: 0 }); }
     if (s.cheer) { const h = Math.abs(sin(time * 7 + this.ph % 1)); face = 's'; Object.assign(T, { ro: h * .5, aLx: -2.8, aRx: -2.8, aLz: .4, aRz: -.4, fL: -.3, fR: -.3, lz: .15, lL: -h * .6, sL: h * 1, lR: 0, tx: -.05, tyw: 0, hx: -.2, rx: 0 }); }
     if (s.ice) ease = 0;
+    if (s.st !== 'launch' && this.a.rx < -7) this.a.rx %= PI * 2;   // after tumbling, don't spin back
     const k = ease ? 1 - Math.exp(-dt * ease) : 0, A = this.a; for (const n in T) A[n] = A[n] === undefined ? T[n] : A[n] + (T[n] - A[n]) * k;
-    const b = this.b, stand = s.y > .01 || ['fly', 'down', 'ko', 'jump'].includes(s.st) && !s.cheer ? 0 : 1, foot = (a, c) => HIP - (HIP - KNEE) * cos(a) - KNEE * cos(a + c);
+    const b = this.b, stand = s.y > .01 || ['fly', 'down', 'ko', 'jump', 'launch', 'back'].includes(s.st) && !s.cheer ? 0 : 1, foot = (a, c) => HIP - (HIP - KNEE) * cos(a) - KNEE * cos(a + c);
     this.sink = (this.sink || 0) + ((stand ? -Math.min(foot(A.lL, A.sL), foot(A.lR, A.sR)) : 0) - (this.sink || 0)) * (stand ? Math.min(1, k * 2) : k);   // keep a foot on the floor
     b.root.rotation.x = A.rx; b.root.position.set(0, this.sink + (stand ? Math.max(0, A.ro) : A.ro) + HIP * (1 - cos(A.rx)), -HIP * sin(A.rx));
     b.torso.rotation.set(A.tx, A.tyw, A.tz); b.head.rotation.set(A.hx - A.tx * .5, -A.tyw * .8, 0);
